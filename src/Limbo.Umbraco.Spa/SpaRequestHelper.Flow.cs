@@ -63,6 +63,26 @@ public partial class SpaRequestHelper {
 
             }
 
+        } else if (request.Arguments.PageKey != Guid.Empty) {
+
+            // If a page ID was specifically specified for the request, it may mean that we're
+            // in preview mode or that the "url" parameter isn't specified. In either case, we
+            // need to find the assigned domain of the requested node (or it's ancestor) so we
+            // can determine the site node
+
+            // TODO: Look at the "siteId" parameter as well (might be relevant for virtual content etc.)
+
+            IPublishedContent? c = umbracoContext.Content.GetById(request.Arguments.PageKey);
+
+            if (c != null) {
+
+                request.Domain = DomainRepository.DomainForNode(c, request.Arguments.Uri, request.Arguments.QueryString["culture"]);
+
+                if (!string.IsNullOrWhiteSpace(request.Domain?.Culture)) {
+                    request.CultureInfo = CultureInfo.GetCultureInfo(request.Domain.Culture);
+                }
+
+            }
 
         }
 
@@ -87,7 +107,16 @@ public partial class SpaRequestHelper {
         // If "pageId" exists, prefer content from that node
         if (request.Arguments.PageId > 0) {
             IPublishedContent? c = UmbracoContextAccessor.GetRequiredUmbracoContext().Content.GetById(request.Arguments.PageId);
-            if (c != null) request.Arguments.Url = c.Url();
+            if (c != null) {
+                request.Arguments.Url = c.Url();
+                request.Arguments.PageKey = c.Key;
+            }
+        } else if (request.Arguments.PageKey != Guid.Empty) {
+            IPublishedContent? c = UmbracoContextAccessor.GetRequiredUmbracoContext().Content.GetById(request.Arguments.PageKey);
+            if (c != null) {
+                request.Arguments.Url = c.Url();
+                request.Arguments.PageId = c.Id;
+            }
         }
 
         // Check exit conditions
@@ -170,11 +199,13 @@ public partial class SpaRequestHelper {
         // We should probably handle preview mode
         if (request.IsPreview) {
 
+            // Get a reference to the current Umbraco context
+            IUmbracoContext context = UmbracoContextAccessor.GetRequiredUmbracoContext();
+
+            // TODO: could we use "IPublishedContentCache" directly instead?
+
             // Get a reference to the current page (fetched regardless of "parts" as the URL determines the culture)
-            request.Content = UmbracoContextAccessor
-                .GetRequiredUmbracoContext()
-                .Content
-                .GetById(true, request.Arguments.PageId);
+            request.Content = context.Content.GetById(true, request.Arguments.PageId) ?? context.Content.GetById(true, request.Arguments.PageKey);
 
         } else {
 

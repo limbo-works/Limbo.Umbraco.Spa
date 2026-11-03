@@ -133,6 +133,7 @@ public abstract partial class SpaRequestHelper {
         } else {
             sb.AppendLine("<table>\n");
             sb.AppendLine("<tr><th>Page ID</th><td>" + request.Arguments.PageId + "</td></tr>");
+            sb.AppendLine("<tr><th>Page Key</th><td>" + request.Arguments.PageKey + "</td></tr>");
             sb.AppendLine("<tr><th>Site ID</th><td>" + request.Arguments.SiteId + "</td></tr>");
             sb.AppendLine("<tr><th>URI</th><td>" + request.Arguments.Uri + "</td></tr>");
             sb.AppendLine("<tr><th>URL</th><td>" + request.Arguments.Url + "</td></tr>");

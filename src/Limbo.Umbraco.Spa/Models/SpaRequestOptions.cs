@@ -32,6 +32,11 @@ public class SpaRequestOptions {
     public int PageId { get; set; }
 
     /// <summary>
+    /// Gets or sets the GUID key of the requested page. The value may be initialized from the <c>pageKey</c> parameter in the query string.
+    /// </summary>
+    public Guid PageKey { get; set; }
+
+    /// <summary>
     /// Gets or sets the ID of the requested site. The value may be initialized from either the <c>siteId</c> or
     /// <c>appSiteId</c> parameters in the query string.
     /// </summary>
@@ -179,6 +184,7 @@ public class SpaRequestOptions {
         // Parse the "siteId" and "pageId" parameters
         SiteId = r.Query.GetInt32("siteId", -1);
         PageId = r.Query.GetInt32("pageId", -1);
+        PageKey = r.Query.GetGuid("pageKey");
 
 
         Culture = r.Query.GetString("culture");
@@ -186,6 +192,9 @@ public class SpaRequestOptions {
         // Determine whether the current request is in debug mode
         if (helper.TryGetPreviewId(Url, out int previewId)) {
             PageId = previewId;
+            IsPreview = true;
+        } else if (helper.TryGetPreviewKey(Url, out Guid previewKey)) {
+            PageKey = previewKey;
             IsPreview = true;
         }
 

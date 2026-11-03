@@ -31,8 +31,9 @@ public partial class SpaRequestHelper {
 
         // Get the page ID and/or URL parameters
         int pageId = request.Arguments.PageId;
+        Guid pageKey = request.Arguments.PageKey;
         string url = request.Arguments.Url;
-        if (pageId <= 0 && string.IsNullOrWhiteSpace(url)) throw new SpaException(request, "Both 'pageId' and 'url' parameters are missing.");
+        if (pageId <= 0 && pageKey == Guid.Empty && string.IsNullOrWhiteSpace(url)) throw new SpaException(request, "One of the 'pageId', `pageKey` or 'url' parameters must be specified.");
 
         // If the current domain specifies a path, we remove that from the path of the current request
         if (request.Domain is { Uri: { AbsolutePath.Length: > 1 } uri }) url = url[uri.AbsolutePath.Length..];

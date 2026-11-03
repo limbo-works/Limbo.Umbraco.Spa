@@ -20,7 +20,7 @@ public class SpaException : Exception {
     #region Constructors
 
     /// <summary>
-    /// Initializes a new expcetion based on the specified <paramref name="request"/>.
+    /// Initializes a new exception based on the specified <paramref name="request"/>.
     /// </summary>
     /// <param name="request">The current SPA request.</param>
     public SpaException(SpaRequest request) {
@@ -28,7 +28,7 @@ public class SpaException : Exception {
     }
 
     /// <summary>
-    /// Initializes a new expcetion based on the specified <paramref name="request"/>.
+    /// Initializes a new exception based on the specified <paramref name="request"/>.
     /// </summary>
     /// <param name="request">The current SPA request.</param>
     /// <param name="inner">The inner exception.</param>
@@ -37,7 +37,7 @@ public class SpaException : Exception {
     }
 
     /// <summary>
-    /// Initializes a new expcetion based on the specified <paramref name="request"/> and <paramref name="message"/>.
+    /// Initializes a new exception based on the specified <paramref name="request"/> and <paramref name="message"/>.
     /// </summary>
     /// <param name="request">The current SPA request.</param>
     /// <param name="message">The message of the exception.</param>

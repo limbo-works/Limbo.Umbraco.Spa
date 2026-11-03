@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using Limbo.Umbraco.Spa.Configuration;
@@ -342,6 +343,28 @@ public partial class SpaRequestHelper {
     }
 
     /// <summary>
+    /// Gets the preview key from the specified <paramref name="url"/>, or <see cref="Guid.Empty"/> if <paramref name="url"/> doesn't match an Umbraco preview URL.
+    /// </summary>
+    /// <param name="url">The URL.</param>
+    /// <param name="result">When this method returns, contains the preview key of <paramref name="url"/>.</param>
+    /// <returns><see langword="true"/> if <paramref name="url"/> matches a preview URL; otherwise <see langword="false"/>.</returns>
+    public virtual bool TryGetPreviewKey(string? url, out Guid result) {
+
+        result = Guid.Empty;
+
+        if (url == null) return false;
+
+        // Handle Umbraco preview URLs
+        if (url.Contains("/umbraco/preview/") && Guid.TryParse(url.Split('=').LastOrDefault(), out result)) return true;
+
+        // Handle GUID-based URLs with or without the .aspx extension
+        Match match = Regex.Match(url.Split('?')[0].TrimEnd('/'), "^/([^/]+?)(?:\\.aspx)?$");
+
+        return match.Success && Guid.TryParse(match.Groups[1].Value, out result);
+
+    }
+
+    /// <summary>
     /// Protected method which can be used to enforcing a trailing slash at the end of <see cref="SpaRequestOptions.Url"/>.
     ///
     /// If the requested URL doesn't already end with a trailing slash, the user will then be redirected to the correct URL.
@@ -416,7 +439,7 @@ public partial class SpaRequestHelper {
 
         SpaRequestOptions options = request.Arguments ?? throw new PropertyNotSetException(nameof(request.Arguments));
 
-        return $"{SpaConstants.CachePrefix}{options.PageId}-{options.SiteId}-{options.Url}-{options.IsPreview}-{string.Join(",", options.Parts ?? new List<SpaApiPart>())}-{options.Protocol}-{options.HostName}-{options.PortNumber}-{options.NavLevels}-{options.NavContext}";
+        return $"{SpaConstants.CachePrefix}{options.PageId}-{options.PageKey}-{options.SiteId}-{options.Url}-{options.IsPreview}-{string.Join(",", options.Parts ?? new List<SpaApiPart>())}-{options.Protocol}-{options.HostName}-{options.PortNumber}-{options.NavLevels}-{options.NavContext}";
 
     }
 

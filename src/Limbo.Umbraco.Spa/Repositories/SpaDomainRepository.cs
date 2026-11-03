@@ -123,6 +123,27 @@ public class SpaDomainRepository {
 
             // TODO: Should we return "false" here if no domains are found?
 
+        } else if (request.Arguments.PageKey != Guid.Empty) {
+
+            // If a page key was specifically specified for the request, it may mean that we're
+            // in preview mode or that the "url" parameter isn't specified. In either case, we
+            // need to find the assigned domains of the requested node (or it's ancestor) so we
+            // can determine the site node
+
+            // TODO: Look at the "siteId" parameter as well (may be relevant for virtual content etc.)
+
+            IPublishedContent? c = _publishedContentCache.GetById(request.Arguments.PageKey);
+
+            if (c != null) {
+                request.Domain = DomainForNode(c, uri, request.Arguments.Culture);
+                if (!string.IsNullOrWhiteSpace(request.Domain?.Culture)) {
+                    request.CultureInfo = CultureInfo.GetCultureInfo(request.Domain.Culture);
+                    return true;
+                }
+            }
+
+            // TODO: Should we return "false" here if no domains are found?
+
         }
 
         List<Domain> domains = _domainCache.GetAll(includeWildcards: false).ToList();

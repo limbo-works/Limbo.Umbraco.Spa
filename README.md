@@ -11,13 +11,13 @@
 For Umbraco 13, the package is only available via [**NuGet**](https://www.nuget.org/packages/Limbo.Umbraco.Spa). Either via the .NET CLI:
 
 ```
-dotnet add package Limbo.Umbraco.Spa --version 17.0.0-alpha002
+dotnet add package Limbo.Umbraco.Spa --version 17.0.0-alpha003
 ```
 
 or the NuGet Package Manager:
 
 ```
-Install-Package Limbo.Umbraco.Spa -Version 17.0.0-alpha002
+Install-Package Limbo.Umbraco.Spa -Version 17.0.0-alpha003
 ```
 
 ### Other versions of Umbraco

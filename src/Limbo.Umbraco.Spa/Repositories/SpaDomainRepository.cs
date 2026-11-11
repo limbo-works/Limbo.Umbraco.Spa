@@ -102,6 +102,7 @@ public class SpaDomainRepository {
         // need to find the assigned domains of the requested node (or it's ancestor) so we
         // can determine the site node
 
+
         if (request.Arguments.PageId > 0) {
 
             // If a page ID was specifically specified for the request, it may mean that we're
@@ -146,46 +147,13 @@ public class SpaDomainRepository {
 
         }
 
-        List<Domain> domains = _domainCache.GetAll(includeWildcards: false).ToList();
+        // If no page ID was specified, we first fetch a list of all domains...
+        IEnumerable<Domain> domains = _domainCache.GetAll(false);
 
-        // determines whether a domain corresponds to a published document, since some
-        // domains may exist but on a document that has been unpublished - as a whole - or
-        // that is not published for the domain's culture - in which case the domain does
-        // not apply
-        bool IsPublishedContentDomain(Domain domain) {
+        // And then filter the list of domains to find the one that matches the request URI and culture
+        request.Domain = DomainUtilities.SelectDomain(domains, uri, defaultCulture: _domainCache.DefaultCulture);
 
-            // just get it from content cache - optimize there, not here
-            var domainDocument = _publishedContentCache.GetById(domain.ContentId);
-
-            // not published - at all
-            if (domainDocument == null)
-                return false;
-
-            // invariant - always published
-            if (!domainDocument.ContentType.VariesByCulture())
-                return true;
-
-            // variant, ensure that the culture corresponding to the domain's language is published
-            return domain.Culture is not null && domainDocument.Cultures.ContainsKey(domain.Culture);
-
-        }
-
-        domains = domains.Where(IsPublishedContentDomain).ToList();
-
-        var defaultCulture = _domainCache.DefaultCulture;
-
-        // try to find a domain matching the current request
-        var domainAndUri = SelectDomain(domains, uri, defaultCulture: defaultCulture);
-
-        // handle domain - always has a contentId and a culture
-        if (!string.IsNullOrWhiteSpace(domainAndUri?.Culture)) {
-            request.Domain = domainAndUri;
-            request.CultureInfo = CultureInfo.GetCultureInfo(domainAndUri.Culture);
-
-        } else {
-            request.CultureInfo = new CultureInfo(defaultCulture);
-        }
-
+        // Return true if a domain was found, otherwise false
         return request.Domain != null;
 
     }
@@ -234,8 +202,7 @@ public class SpaDomainRepository {
             var domainAndUri = filter(cultureDomains ?? domainsAndUris, uri, culture, defaultCulture);
             // if still nothing, pick the first one?
             // no: move that constraint to the filter, but check
-            if (domainAndUri == null)
-                throw new InvalidOperationException("The filter returned null.");
+            if (domainAndUri == null) throw new InvalidOperationException("The filter returned null.");
             return domainAndUri;
         }
 

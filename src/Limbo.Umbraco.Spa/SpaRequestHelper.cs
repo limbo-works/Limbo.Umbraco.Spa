@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
@@ -220,10 +221,14 @@ public partial class SpaRequestHelper {
                 foreach (Action<SpaRequest> method in group.Actions) {
 
                     // Call the current flow method
+                    Stopwatch sw = Stopwatch.StartNew();
                     try {
                         method(request);
                     } catch (Exception ex) {
                         throw new SpaActionException(request, group, method.Method, ex);
+                    } finally {
+                        sw.Stop();
+                        request.ExecutionTime[method.Method.Name] = sw.ElapsedMilliseconds;
                     }
 
                     // Break the loop if we already have a response

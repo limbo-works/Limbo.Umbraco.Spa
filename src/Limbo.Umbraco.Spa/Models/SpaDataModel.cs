@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Limbo.Umbraco.Spa.Models.Navigation;
 using Newtonsoft.Json;
 using Skybrud.Essentials.Common;
@@ -81,6 +82,9 @@ public class SpaDataModel {
     /// </summary>
     [JsonProperty("content", NullValueHandling = NullValueHandling.Ignore)]
     public ISpaContentModel? Content { get; set; }
+
+    [JsonProperty("executeTime", Order = -94, NullValueHandling = NullValueHandling.Ignore)]
+    public Dictionary<string, long>? ExecuteTime { get; set; }
 
     #endregion
 

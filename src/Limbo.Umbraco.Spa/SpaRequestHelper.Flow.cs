@@ -510,7 +510,9 @@ public partial class SpaRequestHelper {
     /// </summary>
     /// <param name="request">The current SPA request.</param>
     protected virtual void InitDataModel(SpaRequest request) {
-        request.DataModel = new SpaDataModel(request);
+        request.DataModel = new SpaDataModel(request) {
+            ExecuteTime = request.ExecutionTime
+        };
     }
 
     /// <summary>
@@ -536,6 +538,7 @@ public partial class SpaRequestHelper {
 
         // Update the data model with properties specific to this request
         request.DataModel.ExecuteTimeMs = request.Stopwatch.ElapsedMilliseconds;
+        request.DataModel.ExecuteTime = request.ExecutionTime;
         request.DataModel.IsCached = true;
 
         // Update the status code based on the cached model (e.g. 404)

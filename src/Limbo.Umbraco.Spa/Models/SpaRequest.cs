@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -153,6 +154,8 @@ public class SpaRequest {
     /// Gets a reference to the culture of the request.
     /// </summary>
     public CultureInfo CultureInfo { get; set; }
+
+    public Dictionary<string, long> ExecutionTime { get; set; } = [];
 
     #endregion
 

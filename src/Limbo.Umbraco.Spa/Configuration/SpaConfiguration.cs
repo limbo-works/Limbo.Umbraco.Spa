@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using Limbo.Umbraco.Spa.Models;
 
@@ -58,6 +59,54 @@ public class SpaConfiguration {
         "pageId",
         "culture",
         "cache"
+    ];
+
+    /// <summary>
+    /// Gets or sets whether inbound redirect lookups should be skipped for requests that can't be a page, as determined
+    /// by <see cref="RedirectLookupIgnoredExtensions"/> and <see cref="RedirectLookupIgnoredPathPrefixes"/>. Default is <c>true</c>.
+    /// </summary>
+    /// <remarks>
+    /// Each inbound redirect lookup is a synchronous database query. Vulnerability scanners request thousands of unique
+    /// URLs (e.g. <c>/wp-login.php</c> or <c>/cgi-bin/test.cgi</c>) that all end up as 404s, and since each URL is
+    /// unique, the SPA micro cache never helps. Skipping the redirect lookups for such URLs keeps 404s cheap.
+    ///
+    /// Set to <c>false</c> if a site has legitimate redirects from URLs matching the ignored extensions or prefixes
+    /// (e.g. from an old PHP site).
+    /// </remarks>
+    public bool SkipRedirectLookupForIgnoredPaths { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the file extensions (including the leading dot) for which inbound redirect lookups are skipped
+    /// when <see cref="SkipRedirectLookupForIgnoredPaths"/> is <c>true</c>.
+    /// </summary>
+    /// <remarks>Values added through configuration are added to the default values.</remarks>
+    public HashSet<string> RedirectLookupIgnoredExtensions { get; set; } = new(StringComparer.OrdinalIgnoreCase) {
+        ".php",
+        ".jsp",
+        ".cgi",
+        ".ccp",
+        ".env",
+        ".ini",
+        ".sql",
+        ".bak",
+        ".git",
+        ".js",
+        ".css",
+        ".map"
+    };
+
+    /// <summary>
+    /// Gets or sets the path prefixes for which inbound redirect lookups are skipped when
+    /// <see cref="SkipRedirectLookupForIgnoredPaths"/> is <c>true</c>. Matching is case-insensitive.
+    /// </summary>
+    /// <remarks>Values added through configuration are added to the default values.</remarks>
+    public List<string> RedirectLookupIgnoredPathPrefixes { get; set; } = [
+        "/_nuxt/",
+        "/wp-",
+        "/cgi-bin/",
+        "/.git",
+        "/.env",
+        "/.well-known/"
     ];
 
 }

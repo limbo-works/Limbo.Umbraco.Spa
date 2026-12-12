@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Threading;
 using Limbo.Umbraco.Spa.Constants;
@@ -335,9 +336,36 @@ public partial class SpaRequestHelper {
     /// <param name="request">The current request.</param>
     /// <returns><c>true</c> if a redirect was found, otherwise <c>false</c>.</returns>
     protected virtual bool HandleInboundRedirects(SpaRequest request) {
+        if (!ShouldLookupInboundRedirects(request)) return false;
         if (HandleSkybrudRedirect(request)) return true;
         if (HandleUmbracoRedirect(request)) return true;
         return false;
+    }
+
+    /// <summary>
+    /// Virtual method for determining whether inbound redirects should be looked up for <paramref name="request"/>.
+    ///
+    /// Each lookup is a synchronous database query, so this method returns <c>false</c> for URLs that can't be a
+    /// page (e.g. <c>/wp-login.php</c> or <c>/_nuxt/abc123.js</c>), as configured through
+    /// <see cref="Configuration.SpaConfiguration.SkipRedirectLookupForIgnoredPaths"/>,
+    /// <see cref="Configuration.SpaConfiguration.RedirectLookupIgnoredExtensions"/> and
+    /// <see cref="Configuration.SpaConfiguration.RedirectLookupIgnoredPathPrefixes"/>.
+    /// </summary>
+    /// <param name="request">The current request.</param>
+    /// <returns><c>true</c> if inbound redirects should be looked up; otherwise, <c>false</c>.</returns>
+    protected virtual bool ShouldLookupInboundRedirects(SpaRequest request) {
+
+        if (!Settings.SkipRedirectLookupForIgnoredPaths) return true;
+
+        string path = request.Uri.AbsolutePath;
+
+        foreach (string prefix in Settings.RedirectLookupIgnoredPathPrefixes) {
+            if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
+        }
+
+        string extension = Path.GetExtension(path.TrimEnd('/'));
+        return extension.Length == 0 || !Settings.RedirectLookupIgnoredExtensions.Contains(extension);
+
     }
 
     /// <summary>
@@ -358,13 +386,10 @@ public partial class SpaRequestHelper {
         // Determine the key of the domain or site node
         Guid rootNodeKey = request.DomainContent?.Key ?? request.Site.Key;
 
-        IRedirect? redirect = null;
-
-        // Look for a site specific redirect first
-        if (rootNodeKey != Guid.Empty) redirect = RedirectsService.GetRedirectByUrl(rootNodeKey, requestUrl);
-
-        // And if not found, a global redirect second
-        redirect ??= RedirectsService.GetRedirectByUrl(Guid.Empty, requestUrl);
+        // Look for a matching redirect. When a root node is specified, Skybrud's redirects service matches both site
+        // specific redirects and global redirects in a single query (site specific redirects take precedence), so a
+        // separate lookup for global redirects would just be a second, identical database query
+        IRedirect? redirect = RedirectsService.GetRedirectByUrl(rootNodeKey, requestUrl);
 
         // Exit if not redirect is found
         if (redirect == null) return false;

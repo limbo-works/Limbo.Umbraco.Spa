@@ -174,8 +174,11 @@ public class SpaRequestOptions {
         // Parse the requests "parts"
         Parts = GetParts(r.Query.GetString("parts"));
 
-        // Get the URL of the requested page
+        // Get the URL of the requested page. The URL should always be a path starting with a slash. Without it, the
+        // path is appended directly to the host name in "GetCurrentUri" (e.g. "https://example.comfoo"), which makes
+        // the URI invalid and the request fail with an "UriFormatException" (seen with scanner payloads like "url=aHR0c...")
         Url = r.Query.GetString("url");
+        if (!string.IsNullOrEmpty(Url) && Url[0] != '/') Url = $"/{Url}";
         QueryString = GetClientQueryString(r, helper);
 
         // Calculate the URI of the requested page

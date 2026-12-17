@@ -60,4 +60,14 @@ public class SpaConfiguration {
         "cache"
     ];
 
+    /// <summary>
+    /// Gets or sets the configuration for limiting how many SPA API requests may execute at the same time.
+    /// </summary>
+    public SpaConcurrencyConfiguration Concurrency { get; set; } = new();
+
+    /// <summary>
+    /// Gets or sets the minimum number of thread pool threads to apply when the application starts.
+    /// </summary>
+    public SpaThreadPoolConfiguration ThreadPool { get; set; } = new();
+
 }
